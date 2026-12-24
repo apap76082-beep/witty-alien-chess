@@ -1,119 +1,54 @@
 <!doctype html>
-<html lang="th">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#111318">
-  <title>Witty Alien Chess</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <style>
-    :root{color-scheme:dark;--bg:#111318;--panel:#1b1e26;--muted:#a5a9b5;--accent:#c9a86a;--light:#e9dfca;--dark:#71816f}
-    *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at top,#252936,#111318 55%);color:#f4f2ed;font-family:system-ui,-apple-system,sans-serif;min-height:100vh}
-    main{width:min(100%,620px);margin:auto;padding:22px 14px 32px}
-    header{text-align:center;margin:8px 0 18px} h1{font-size:clamp(24px,6vw,34px);letter-spacing:2px;margin:0;color:#f1dfb8} .sub{font-size:12px;color:var(--muted);letter-spacing:2px;margin-top:5px}
-    .panel{background:rgba(27,30,38,.94);border:1px solid #343946;border-radius:18px;padding:14px;box-shadow:0 16px 50px #0005}
-    .topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;font-size:14px;color:#ddd}
-    .status{color:var(--accent);font-weight:650}
-    #board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border:5px solid #34302a;border-radius:8px;overflow:hidden;touch-action:manipulation}
-    .sq{border:0;border-radius:0;display:grid;place-items:center;padding:0;position:relative;font-family:"DejaVu Sans",serif;font-size:clamp(27px,8vw,48px);line-height:1;cursor:pointer}
-    .light{background:var(--light);color:#17191d}.dark{background:var(--dark);color:#17191d}
-    .sq.selected{box-shadow:inset 0 0 0 4px #e0b44f}.sq.target:after{content:"";width:22%;height:22%;border-radius:50%;background:#20252a66;position:absolute}.sq.capture:after{content:"";position:absolute;inset:4px;border:4px solid #20252a66;border-radius:50%}
-    .controls{display:flex;gap:9px;margin-top:13px}.controls button,.secondary{background:#2b303c;color:#f2eee4;border:1px solid #414858;border-radius:11px;padding:11px 14px;font-weight:600;font-size:14px;cursor:pointer}.controls button.primary{background:var(--accent);color:#171717;border-color:var(--accent);flex:1}
-    .info{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;margin-top:12px}.note{color:#aeb2bd;font-size:12px;line-height:1.5;margin:14px 2px 0}
-    button:focus-visible{outline:3px solid #f3d18d;outline-offset:2px}
-  </style>
-</head>
-<body>
-<main>
-  <header><h1>WITTY ALIEN CHESS</h1><div class="sub">QUESTION EVERY MOVE</div></header>
-  <section class="panel">
-    <div class="topline"><span>คุณเล่นเป็น <b>ขาว</b></span><span id="status" class="status">ตาคุณเดิน</span></div>
-    <div id="board" aria-label="กระดานหมากรุก"></div>
-    <div class="controls">
-      <button class="primary" id="newGame">เริ่มเกมใหม่</button>
-      <button id="undo">ย้อนกลับ</button>
-    </div>
-    <div class="info"><span id="turn">White to move</span><span id="difficulty">บอตทดลอง · ระดับเริ่มต้น</span></div>
-    <p class="note">รุ่นทดลองแรก: ระบบกติกาหมากรุกและคู่แข่งคอมพิวเตอร์แบบพื้นฐาน ยังไม่ใช่ Stockfish และยังไม่ได้เลียนแบบ Witty Alien เราจะเพิ่มเครื่องยนต์และระบบเรียนรู้สไตล์ในขั้นต่อไป</p>
-  </section>
-</main>
+<html lang="th"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111318"><title>Witty Alien Chess</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{color-scheme:dark;--panel:#1b1e26;--gold:#c9a86a;--cream:#eadfc8;--green:#778873}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#252936,#111318 58%);color:#f4f2ed;font-family:system-ui,sans-serif}
+main{width:min(100%,620px);margin:auto;padding:20px 14px 34px}header{text-align:center;margin:8px 0 18px}
+h1{font-size:clamp(23px,6vw,34px);letter-spacing:2px;margin:0;color:#f1dfb8}.sub{font-size:12px;color:#a5a9b5;letter-spacing:2px;margin-top:5px}
+.panel{background:var(--panel);border:1px solid #343946;border-radius:18px;padding:14px;box-shadow:0 16px 50px #0005}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;font-size:14px}.status{color:var(--gold);font-weight:650;text-align:right}
+#board{width:100%;max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1/1;border:5px solid #34302a;border-radius:8px;overflow:hidden;gap:0}
+.sq{width:100%;height:100%;min-width:0;min-height:0;border:0;border-radius:0;padding:0;display:grid;place-items:center;position:relative;font-family:"DejaVu Sans","Segoe UI Symbol",serif;font-size:clamp(25px,8.2vw,48px);line-height:1;cursor:pointer}
+.light{background:var(--cream);color:#17191d}.dark{background:var(--green);color:#17191d}.sq.selected{box-shadow:inset 0 0 0 4px #e0b44f}
+.sq.target:after{content:"";width:20%;height:20%;border-radius:50%;background:#20252a66;position:absolute}.sq.capture:after{content:"";position:absolute;inset:4px;border:4px solid #20252a66;border-radius:50%}
+.controls,.choices{display:flex;gap:9px;margin-top:13px}.choices{margin:12px 0}
+.action{background:#2b303c;color:#f2eee4;border:1px solid #414858;border-radius:11px;padding:11px 14px;font-weight:600;font-size:14px;cursor:pointer}
+.primary{background:var(--gold);color:#171717;border-color:var(--gold);flex:1}.choice{flex:1}.choice.active{background:#d8bd87;color:#191919;border-color:#d8bd87}
+.info{display:flex;justify-content:space-between;gap:12px;color:#a5a9b5;font-size:12px;margin-top:12px}.note{color:#aeb2bd;font-size:12px;line-height:1.5;margin:14px 2px 0}
+</style></head><body><main>
+<header><h1>WITTY ALIEN CHESS</h1><div class="sub">QUESTION EVERY MOVE</div></header>
+<section class="panel">
+<div class="topline"><span id="you">คุณเล่นเป็น <b>ขาว</b></span><span id="status" class="status">ตาคุณเดิน</span></div>
+<div id="board" aria-label="กระดานหมากรุก"></div>
+<div class="choices"><button class="action choice active" id="white">เล่นเป็นขาว</button><button class="action choice" id="black">เล่นเป็นดำ</button></div>
+<div class="controls"><button class="action primary" id="newGame">เริ่มเกมใหม่</button><button class="action" id="undo">ย้อนกลับ</button></div>
+<div class="info"><span id="turn">White to move</span><span>บอตทดลอง · ระดับเริ่มต้น</span></div>
+<p class="note">รุ่นทดลอง 0.2: กระดานสัดส่วน 1:1 และเลือกเล่นได้ทั้งขาวหรือดำ บอตยังเป็นรุ่นพื้นฐาน ไม่ใช่ Stockfish และยังไม่ได้เลียนแบบ Witty Alien</p>
+</section></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <script>
-(() => {
-  const game = new Chess();
-  const board = document.getElementById('board');
-  const status = document.getElementById('status');
-  const turn = document.getElementById('turn');
-  const symbols = {wp:'♙',wn:'♘',wb:'♗',wr:'♖',wq:'♕',wk:'♔',bp:'♟',bn:'♞',bb:'♝',br:'♜',bq:'♛',bk:'♚'};
-  let selected = null, targets = [];
-  const files='abcdefgh';
-  function render(){
-    board.innerHTML='';
-    const position=game.board();
-    position.forEach((row,r)=>row.forEach((piece,c)=>{
-      const sq=document.createElement('button');
-      const name=files[c]+(8-r);
-      sq.className='sq '+((r+c)%2===0?'light':'dark');
-      if(selected===name)sq.classList.add('selected');
-      const move=targets.find(m=>m.to===name);
-      if(move)sq.classList.add(piece?'capture':'target');
-      sq.textContent=piece?symbols[piece.color+piece.type]:'';
-      sq.setAttribute('aria-label',name+(piece?' '+piece.type:''));
-      sq.addEventListener('click',()=>tap(name));
-      board.appendChild(sq);
-    }));
-    turn.textContent=game.turn()==='w'?'White to move':'Black to move';
-    if(game.in_checkmate()) status.textContent='รุกฆาต — จบเกม';
-    else if(game.in_draw()) status.textContent='เสมอ';
-    else if(game.in_check()) status.textContent='รุก! '+(game.turn()==='w'?'ตาขาว':'ตาดำ');
-    else status.textContent=game.turn()==='w'?'ตาคุณเดิน':'บอตกำลังคิด';
-  }
-  function tap(sq){
-    if(game.game_over()||game.turn()!=='w')return;
-    const piece=game.get(sq);
-    if(selected){
-      const move=game.move({from:selected,to:sq,promotion:'q'});
-      selected=null;targets=[];
-      if(move){render();if(!game.game_over())setTimeout(botMove,350);return;}
-    }
-    if(piece&&piece.color==='w'){
-      selected=sq;targets=game.moves({square:sq,verbose:true});
-    }else{selected=null;targets=[];}
-    render();
-  }
-  const values={p:100,n:310,b:330,r:500,q:900,k:20000};
-  function score(){
-    let s=0;const b=game.board();
-    for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p){let v=values[p.type];if(p.type==='p')v+=(p.color==='w'?6-r:r-1)*5;s+=(p.color==='b'?v:-v);}}
-    return s;
-  }
-  function minimax(depth,alpha,beta,maximizing){
-    if(depth===0||game.game_over())return score();
-    const moves=game.moves();
-    if(maximizing){
-      let best=-Infinity;
-      for(const m of moves){game.move(m);best=Math.max(best,minimax(depth-1,alpha,beta,false));game.undo();alpha=Math.max(alpha,best);if(beta<=alpha)break;}
-      return best;
-    }else{
-      let best=Infinity;
-      for(const m of moves){game.move(m);best=Math.min(best,minimax(depth-1,alpha,beta,true));game.undo();beta=Math.min(beta,best);if(beta<=alpha)break;}
-      return best;
-    }
-  }
-  function botMove(){
-    if(game.game_over())return;
-    const moves=game.moves();
-    let best=-Infinity, choices=[];
-    for(const m of moves){game.move(m);const val=minimax(1,-Infinity,Infinity,false);game.undo();if(val>best){best=val;choices=[m];}else if(val===best)choices.push(m);}
-    const chosen=choices[Math.floor(Math.random()*choices.length)];
-    game.move(chosen);selected=null;targets=[];render();
-  }
-  document.getElementById('newGame').onclick=()=>{game.reset();selected=null;targets=[];render();};
-  document.getElementById('undo').onclick=()=>{if(game.history().length){game.undo();if(game.turn()==='b'&&game.history().length)game.undo();selected=null;targets=[];render();}};
-  if(!window.Chess){status.textContent='โหลดระบบหมากรุกไม่สำเร็จ กรุณาเชื่อมต่ออินเทอร์เน็ต';}
-  render();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+(()=>{
+if(!window.Chess){document.getElementById('status').textContent='โหลดระบบหมากรุกไม่สำเร็จ กรุณาเชื่อมต่ออินเทอร์เน็ต';return;}
+const game=new Chess(),board=document.getElementById('board'),files='abcdefgh';
+const symbols={wp:'♙',wn:'♘',wb:'♗',wr:'♖',wq:'♕',wk:'♔',bp:'♟',bn:'♞',bb:'♝',br:'♜',bq:'♛',bk:'♚'};
+let human='w',selected=null,targets=[];
+function render(){
+board.innerHTML='';const pos=game.board(),nums=[0,1,2,3,4,5,6,7],rr=human==='w'?nums:nums.slice().reverse(),cc=human==='w'?nums:nums.slice().reverse();
+rr.forEach(r=>cc.forEach(c=>{const p=pos[r][c],name=files[c]+(8-r),sq=document.createElement('button');sq.className='sq '+((r+c)%2===0?'light':'dark');if(selected===name)sq.classList.add('selected');const m=targets.find(x=>x.to===name);if(m)sq.classList.add(p?'capture':'target');sq.textContent=p?symbols[p.color+p.type]:'';sq.setAttribute('aria-label',name+(p?' '+p.type:''));sq.onclick=()=>tap(name);board.appendChild(sq);}));
+const over=game.game_over();document.getElementById('status').textContent=over?(game.in_checkmate()?'รุกฆาต':game.in_draw()?'เสมอ':'จบเกม'):(game.turn()===human?'ตาคุณเดิน':'บอตกำลังคิด');
+document.getElementById('turn').textContent=game.turn()==='w'?'White to move':'Black to move';document.getElementById('you').innerHTML='คุณเล่นเป็น <b>'+(human==='w'?'ขาว':'ดำ')+'</b>';
+document.getElementById('white').classList.toggle('active',human==='w');document.getElementById('black').classList.toggle('active',human==='b');
+}
+function tap(sq){if(game.game_over()||game.turn()!==human)return;const p=game.get(sq);if(selected){const m=game.move({from:selected,to:sq,promotion:'q'});selected=null;targets=[];if(m){render();if(!game.game_over())setTimeout(botMove,300);return;}}if(p&&p.color===human){selected=sq;targets=game.moves({square:sq,verbose:true});}else{selected=null;targets=[];}render();}
+const val={p:100,n:310,b:330,r:500,q:900,k:20000};
+function evaluate(){let s=0,b=game.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++){let p=b[r][c];if(p){let v=val[p.type];if(p.type==='p')v+=(p.color==='w'?6-r:r-1)*5;s+=(p.color==='b'?v:-v);}}return s;}
+function minimax(d,a,b){if(d===0||game.game_over())return evaluate();if(game.turn()==='b'){let best=-Infinity;for(const m of game.moves()){game.move(m);best=Math.max(best,minimax(d-1,a,b));game.undo();a=Math.max(a,best);if(b<=a)break;}return best;}let best=Infinity;for(const m of game.moves()){game.move(m);best=Math.min(best,minimax(d-1,a,b));game.undo();b=Math.min(b,best);if(b<=a)break;}return best;}
+function botMove(){if(game.game_over()||game.turn()===human)return;let bot=game.turn(),best=bot==='b'?-Infinity:Infinity,choices=[];for(const m of game.moves()){game.move(m);let score=minimax(1,-Infinity,Infinity);game.undo();if((bot==='b'&&score>best)||(bot==='w'&&score<best)){best=score;choices=[m];}else if(score===best)choices.push(m);}if(choices.length)game.move(choices[Math.floor(Math.random()*choices.length)]);selected=null;targets=[];render();}
+function start(){game.reset();selected=null;targets=[];render();if(human==='b')setTimeout(botMove,350);}
+document.getElementById('newGame').onclick=start;document.getElementById('white').onclick=()=>{human='w';start();};document.getElementById('black').onclick=()=>{human='b';start();};
+document.getElementById('undo').onclick=()=>{if(game.history().length){game.undo();if(game.history().length&&game.turn()!==human)game.undo();selected=null;targets=[];render();}};render();
 })();
-</script>
-</body></html>
+</script></body></html>
