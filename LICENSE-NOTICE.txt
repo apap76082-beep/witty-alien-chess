@@ -1,0 +1,7 @@
+Witty Alien Chess v0.3 uses Stockfish.js 19.0.2 Lite Single-threaded from the stockfish npm package via jsDelivr CDN.
+
+Stockfish.js is distributed under the GNU General Public License version 3.0 (GPL-3.0).
+Project: https://github.com/nmrugg/stockfish.js
+License text: https://www.gnu.org/licenses/gpl-3.0.html
+
+The Stockfish engine files are loaded from the CDN at runtime and are not bundled in this ZIP.

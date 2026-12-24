@@ -1,1 +1,9 @@
-{"name":"Witty Alien Chess","short_name":"Alien Chess","start_url":"./","display":"standalone","background_color":"#111318","theme_color":"#111318"}
+{
+  "name": "Witty Alien Chess",
+  "short_name": "Witty Chess",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101522",
+  "theme_color": "#111827",
+  "description": "A chess-playing project inspired by Witty Alien."
+}

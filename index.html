@@ -1,54 +1,156 @@
 <!doctype html>
-<html lang="th"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111318"><title>Witty Alien Chess</title>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
 <link rel="manifest" href="manifest.json">
+<title>Witty Alien Chess</title>
 <style>
-:root{color-scheme:dark;--panel:#1b1e26;--gold:#c9a86a;--cream:#eadfc8;--green:#778873}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#252936,#111318 58%);color:#f4f2ed;font-family:system-ui,sans-serif}
-main{width:min(100%,620px);margin:auto;padding:20px 14px 34px}header{text-align:center;margin:8px 0 18px}
-h1{font-size:clamp(23px,6vw,34px);letter-spacing:2px;margin:0;color:#f1dfb8}.sub{font-size:12px;color:#a5a9b5;letter-spacing:2px;margin-top:5px}
-.panel{background:var(--panel);border:1px solid #343946;border-radius:18px;padding:14px;box-shadow:0 16px 50px #0005}
-.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;font-size:14px}.status{color:var(--gold);font-weight:650;text-align:right}
-#board{width:100%;max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1/1;border:5px solid #34302a;border-radius:8px;overflow:hidden;gap:0}
-.sq{width:100%;height:100%;min-width:0;min-height:0;border:0;border-radius:0;padding:0;display:grid;place-items:center;position:relative;font-family:"DejaVu Sans","Segoe UI Symbol",serif;font-size:clamp(25px,8.2vw,48px);line-height:1;cursor:pointer}
-.light{background:var(--cream);color:#17191d}.dark{background:var(--green);color:#17191d}.sq.selected{box-shadow:inset 0 0 0 4px #e0b44f}
-.sq.target:after{content:"";width:20%;height:20%;border-radius:50%;background:#20252a66;position:absolute}.sq.capture:after{content:"";position:absolute;inset:4px;border:4px solid #20252a66;border-radius:50%}
-.controls,.choices{display:flex;gap:9px;margin-top:13px}.choices{margin:12px 0}
-.action{background:#2b303c;color:#f2eee4;border:1px solid #414858;border-radius:11px;padding:11px 14px;font-weight:600;font-size:14px;cursor:pointer}
-.primary{background:var(--gold);color:#171717;border-color:var(--gold);flex:1}.choice{flex:1}.choice.active{background:#d8bd87;color:#191919;border-color:#d8bd87}
-.info{display:flex;justify-content:space-between;gap:12px;color:#a5a9b5;font-size:12px;margin-top:12px}.note{color:#aeb2bd;font-size:12px;line-height:1.5;margin:14px 2px 0}
-</style></head><body><main>
-<header><h1>WITTY ALIEN CHESS</h1><div class="sub">QUESTION EVERY MOVE</div></header>
+:root{color-scheme:dark;--bg:#101522;--panel:#1b2435;--muted:#aab4c5;--light:#e8edf5;--dark:#66758c;--accent:#86b7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#202c43,#101522 60%);color:#f5f7fb;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding:18px}
+main{width:min(100%,560px);margin:auto}.top{text-align:center;margin:4px 0 16px}.top h1{font-size:clamp(23px,6vw,32px);margin:0}.top p{color:var(--muted);margin:5px 0 0;font-size:13px}
+.panel{background:var(--panel);border:1px solid #303d54;border-radius:18px;padding:14px;box-shadow:0 14px 40px #0004}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+select,button{font:inherit;border:1px solid #43516a;border-radius:10px;padding:9px 12px;background:#26334a;color:#fff}
+button{cursor:pointer}button.primary{background:#3569ad;border-color:#568bd0}button:disabled{opacity:.45;cursor:not-allowed}
+#status{min-height:24px;text-align:center;color:#dbe8ff;font-size:14px;margin:6px 0 10px}
+#board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border:3px solid #34445e;border-radius:8px;overflow:hidden;touch-action:manipulation}
+.square{border:0;border-radius:0;padding:0;display:grid;place-items:center;position:relative;min-width:0;aspect-ratio:1}
+.square.light{background:#e5e7eb}.square.dark{background:#71839b}
+.square.selected{box-shadow:inset 0 0 0 4px #facc15}
+.square.target:after{content:"";width:23%;height:23%;border-radius:50%;background:#20344c88;position:absolute}
+.piece{font-family:"Segoe UI Symbol","Noto Sans Symbols 2",serif;font-size:clamp(25px,8vw,47px);line-height:1;color:#171d29;text-shadow:0 1px 1px #fff8;z-index:1}
+.piece.black{color:#10141d;text-shadow:0 1px 1px #fff5}
+.info{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;margin-top:10px;flex-wrap:wrap}
+.actions{display:flex;gap:8px;margin-top:14px}.actions button{flex:1}
+.note{color:var(--muted);font-size:12px;line-height:1.5;margin:12px 2px 0}
+@media(min-width:520px){body{padding:28px}.panel{padding:18px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><h1>WITTY ALIEN CHESS</h1><p>Think carefully. Every move matters.</p></header>
 <section class="panel">
-<div class="topline"><span id="you">คุณเล่นเป็น <b>ขาว</b></span><span id="status" class="status">ตาคุณเดิน</span></div>
-<div id="board" aria-label="กระดานหมากรุก"></div>
-<div class="choices"><button class="action choice active" id="white">เล่นเป็นขาว</button><button class="action choice" id="black">เล่นเป็นดำ</button></div>
-<div class="controls"><button class="action primary" id="newGame">เริ่มเกมใหม่</button><button class="action" id="undo">ย้อนกลับ</button></div>
-<div class="info"><span id="turn">White to move</span><span>บอตทดลอง · ระดับเริ่มต้น</span></div>
-<p class="note">รุ่นทดลอง 0.2: กระดานสัดส่วน 1:1 และเลือกเล่นได้ทั้งขาวหรือดำ บอตยังเป็นรุ่นพื้นฐาน ไม่ใช่ Stockfish และยังไม่ได้เลียนแบบ Witty Alien</p>
-</section></main>
+ <div class="toolbar">
+  <label>เล่นเป็น
+   <select id="side"><option value="w">ขาว</option><option value="b">ดำ</option></select>
+  </label>
+  <button id="newGame" class="primary">เริ่มเกมใหม่</button>
+ </div>
+ <div id="status" role="status">กำลังโหลดระบบหมากรุก…</div>
+ <div id="board" aria-label="กระดานหมากรุก"></div>
+ <div class="info"><span id="turn">ตาเดิน: ขาว</span><span id="engineState">กำลังเตรียม Stockfish…</span></div>
+ <div class="actions"><button id="undo">ย้อนกลับ</button><button id="flip">หมุนกระดาน</button></div>
+ <p class="note">เวอร์ชัน 0.3 ใช้ Stockfish Lite Single-threaded เพื่อวิเคราะห์การเดินจริงในเบื้องหลัง การโหลดเอนจินครั้งแรกอาจใช้เวลาสักครู่และต้องเชื่อมต่ออินเทอร์เน็ต</p>
+</section>
+</main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <script>
-(()=>{
-if(!window.Chess){document.getElementById('status').textContent='โหลดระบบหมากรุกไม่สำเร็จ กรุณาเชื่อมต่ออินเทอร์เน็ต';return;}
-const game=new Chess(),board=document.getElementById('board'),files='abcdefgh';
-const symbols={wp:'♙',wn:'♘',wb:'♗',wr:'♖',wq:'♕',wk:'♔',bp:'♟',bn:'♞',bb:'♝',br:'♜',bq:'♛',bk:'♚'};
-let human='w',selected=null,targets=[];
-function render(){
-board.innerHTML='';const pos=game.board(),nums=[0,1,2,3,4,5,6,7],rr=human==='w'?nums:nums.slice().reverse(),cc=human==='w'?nums:nums.slice().reverse();
-rr.forEach(r=>cc.forEach(c=>{const p=pos[r][c],name=files[c]+(8-r),sq=document.createElement('button');sq.className='sq '+((r+c)%2===0?'light':'dark');if(selected===name)sq.classList.add('selected');const m=targets.find(x=>x.to===name);if(m)sq.classList.add(p?'capture':'target');sq.textContent=p?symbols[p.color+p.type]:'';sq.setAttribute('aria-label',name+(p?' '+p.type:''));sq.onclick=()=>tap(name);board.appendChild(sq);}));
-const over=game.game_over();document.getElementById('status').textContent=over?(game.in_checkmate()?'รุกฆาต':game.in_draw()?'เสมอ':'จบเกม'):(game.turn()===human?'ตาคุณเดิน':'บอตกำลังคิด');
-document.getElementById('turn').textContent=game.turn()==='w'?'White to move':'Black to move';document.getElementById('you').innerHTML='คุณเล่นเป็น <b>'+(human==='w'?'ขาว':'ดำ')+'</b>';
-document.getElementById('white').classList.toggle('active',human==='w');document.getElementById('black').classList.toggle('active',human==='b');
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const boardEl=$("board"), statusEl=$("status"), engineState=$("engineState");
+const glyph={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
+let game=null, worker=null, engineReady=false, waitingUci=false, waitingReady=false;
+let human="w", selected=null, legalTargets=[], flipped=false, thinking=false, engineFailed=false;
+
+function setStatus(s){statusEl.textContent=s}
+function sideName(s){return s==="w"?"ขาว":"ดำ"}
+function startEngine(){
+  try{
+    worker=new Worker("stockfish-worker.js");
+    worker.onmessage=e=>handleEngineLine(String(e.data||"").trim());
+    worker.onerror=()=>{engineFailed=true;engineState.textContent="โหลดเอนจินไม่สำเร็จ";setStatus("โหลด Stockfish ไม่สำเร็จ กรุณารีเฟรชและตรวจสอบอินเทอร์เน็ต")};
+    engineState.textContent="กำลังโหลด Stockfish…";
+    worker.postMessage("uci"); waitingUci=true;
+  }catch(err){engineFailed=true;engineState.textContent="เอนจินไม่พร้อม";setStatus("เบราว์เซอร์ไม่สามารถเริ่ม Stockfish ได้")}
 }
-function tap(sq){if(game.game_over()||game.turn()!==human)return;const p=game.get(sq);if(selected){const m=game.move({from:selected,to:sq,promotion:'q'});selected=null;targets=[];if(m){render();if(!game.game_over())setTimeout(botMove,300);return;}}if(p&&p.color===human){selected=sq;targets=game.moves({square:sq,verbose:true});}else{selected=null;targets=[];}render();}
-const val={p:100,n:310,b:330,r:500,q:900,k:20000};
-function evaluate(){let s=0,b=game.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++){let p=b[r][c];if(p){let v=val[p.type];if(p.type==='p')v+=(p.color==='w'?6-r:r-1)*5;s+=(p.color==='b'?v:-v);}}return s;}
-function minimax(d,a,b){if(d===0||game.game_over())return evaluate();if(game.turn()==='b'){let best=-Infinity;for(const m of game.moves()){game.move(m);best=Math.max(best,minimax(d-1,a,b));game.undo();a=Math.max(a,best);if(b<=a)break;}return best;}let best=Infinity;for(const m of game.moves()){game.move(m);best=Math.min(best,minimax(d-1,a,b));game.undo();b=Math.min(b,best);if(b<=a)break;}return best;}
-function botMove(){if(game.game_over()||game.turn()===human)return;let bot=game.turn(),best=bot==='b'?-Infinity:Infinity,choices=[];for(const m of game.moves()){game.move(m);let score=minimax(1,-Infinity,Infinity);game.undo();if((bot==='b'&&score>best)||(bot==='w'&&score<best)){best=score;choices=[m];}else if(score===best)choices.push(m);}if(choices.length)game.move(choices[Math.floor(Math.random()*choices.length)]);selected=null;targets=[];render();}
-function start(){game.reset();selected=null;targets=[];render();if(human==='b')setTimeout(botMove,350);}
-document.getElementById('newGame').onclick=start;document.getElementById('white').onclick=()=>{human='w';start();};document.getElementById('black').onclick=()=>{human='b';start();};
-document.getElementById('undo').onclick=()=>{if(game.history().length){game.undo();if(game.history().length&&game.turn()!==human)game.undo();selected=null;targets=[];render();}};render();
+function handleEngineLine(line){
+  if(line==="uciok" && waitingUci){waitingUci=false;worker.postMessage("isready");waitingReady=true;return}
+  if(line==="readyok" && waitingReady){waitingReady=false;engineReady=true;engineState.textContent="Stockfish พร้อมแล้ว";setStatus("พร้อมเล่น");render();maybeBotMove();return}
+  if(line.startsWith("bestmove") && thinking){
+    const uci=line.split(/\s+/)[1];
+    thinking=false;
+    if(uci && uci!=="(none)"){
+      const move={from:uci.slice(0,2),to:uci.slice(2,4)};
+      if(uci.length>4)move.promotion=uci[4];
+      const result=game.move(move);
+      if(result){selected=null;legalTargets=[];render();updateStatus()}
+      else setStatus("เอนจินส่งการเดินที่ไม่ถูกต้อง กรุณาเริ่มเกมใหม่");
+    } else updateStatus();
+  }
+}
+function updateStatus(){
+  $("turn").textContent="ตาเดิน: "+sideName(game.turn());
+  if(game.in_checkmate())setStatus("รุกฆาต! "+sideName(game.turn()==="w"?"b":"w")+" ชนะ");
+  else if(game.in_draw())setStatus("เสมอ");
+  else if(game.in_check())setStatus("รุก — ตาเดิน "+sideName(game.turn()));
+  else if(thinking)setStatus("Stockfish กำลังคิด…");
+  else if(game.turn()===human)setStatus("ตาคุณแล้ว");
+  else setStatus("Stockfish กำลังเตรียมเดิน…");
+}
+function render(){
+  boardEl.innerHTML="";
+  const files=flipped?["h","g","f","e","d","c","b","a"]:["a","b","c","d","e","f","g","h"];
+  const ranks=flipped?["1","2","3","4","5","6","7","8"]:["8","7","6","5","4","3","2","1"];
+  for(let ri=0;ri<8;ri++)for(let fi=0;fi<8;fi++){
+    const sq=files[fi]+ranks[ri], piece=game.get(sq);
+    const btn=document.createElement("button");
+    const fileIndex="abcdefgh".indexOf(sq[0]), rank=Number(sq[1]);
+    btn.className="square "+((fileIndex+rank)%2===0?"light":"dark");
+    if(selected===sq)btn.classList.add("selected");
+    if(legalTargets.includes(sq))btn.classList.add("target");
+    btn.setAttribute("aria-label",sq);
+    if(piece){const span=document.createElement("span");span.className="piece "+(piece.color==="b"?"black":"white");span.textContent=glyph[piece.color+piece.type];btn.appendChild(span)}
+    btn.disabled=thinking||game.game_over()||game.turn()!==human||!engineReady;
+    btn.addEventListener("click",()=>onSquare(sq));
+    boardEl.appendChild(btn);
+  }
+  $("undo").disabled=game.history().length===0||thinking;
+}
+function onSquare(sq){
+ if(game.turn()!==human||thinking||!engineReady)return;
+ const piece=game.get(sq);
+ if(selected && legalTargets.includes(sq)){
+   const from=selected;
+   let promotion="q";
+   const moving=game.get(from);
+   if(moving&&moving.type==="p"&&(sq[1]==="1"||sq[1]==="8"))promotion="q";
+   const result=game.move({from,to:sq,promotion});
+   selected=null;legalTargets=[];
+   if(result){render();updateStatus();maybeBotMove();return}
+ }
+ if(piece&&piece.color===human){selected=sq;legalTargets=game.moves({square:sq,verbose:true}).map(m=>m.to)}
+ else{selected=null;legalTargets=[]}
+ render();
+}
+function maybeBotMove(){
+ if(!game||game.game_over()||game.turn()===human||!engineReady||thinking||engineFailed)return;
+ thinking=true;render();updateStatus();
+ worker.postMessage("position fen "+game.fen());
+ worker.postMessage("go movetime 1300");
+}
+function newGame(){
+ game=new Chess();selected=null;legalTargets=[];thinking=false;
+ human=$("side").value;flipped=human==="b";
+ render();updateStatus();maybeBotMove();
+}
+$("newGame").addEventListener("click",newGame);
+$("side").addEventListener("change",newGame);
+$("undo").addEventListener("click",()=>{
+ if(!game||thinking)return;
+ if(game.history().length)game.undo();
+ if(game.turn()!==human&&game.history().length)game.undo();
+ selected=null;legalTargets=[];render();updateStatus();
+});
+$("flip").addEventListener("click",()=>{flipped=!flipped;render()});
+if(typeof Chess!=="function"){setStatus("โหลดระบบกติกาหมากรุกไม่สำเร็จ กรุณารีเฟรช");engineState.textContent="Chess library unavailable"}
+else{game=new Chess();render();startEngine()}
 })();
-</script></body></html>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
