@@ -869,10 +869,6 @@ function renderCandidates() {
       container.appendChild(row);
     });
 
-  renderArrows();
-}
-
-/* Draw analysis arrows */
 
 function renderArrows() {
   const old = $("arrowLayer");
@@ -881,31 +877,31 @@ function renderArrows() {
   if (!arrowsVisible || !candidates.length) return;
 
   const svgNS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(svgNS,"svg");
+  const svg = document.createElementNS(svgNS, "svg");
 
-  svg.setAttribute("id","arrowLayer");
-  svg.setAttribute("viewBox","0 0 800 800");
-  svg.setAttribute("preserveAspectRatio","none");
+  svg.setAttribute("id", "arrowLayer");
+  svg.setAttribute("viewBox", "0 0 800 800");
+  svg.setAttribute("preserveAspectRatio", "none");
 
-  const defs = document.createElementNS(svgNS,"defs");
+  const defs = document.createElementNS(svgNS, "defs");
 
   [
-    ["arrowGreen","#35e58b"],
-    ["arrowBlue","#42baff"],
-    ["arrowGold","#ffca55"]
-  ].forEach(([id,color]) => {
-    const marker = document.createElementNS(svgNS,"marker");
-    marker.setAttribute("id",id);
-    marker.setAttribute("markerWidth","7");
-    marker.setAttribute("markerHeight","7");
-    marker.setAttribute("refX","5");
-    marker.setAttribute("refY","3");
-    marker.setAttribute("orient","auto");
-    marker.setAttribute("markerUnits","strokeWidth");
+    ["arrowGreen", "#35e58b"],
+    ["arrowBlue", "#42baff"],
+    ["arrowGold", "#ffca55"]
+  ].forEach(([id, color]) => {
+    const marker = document.createElementNS(svgNS, "marker");
+    marker.setAttribute("id", id);
+    marker.setAttribute("markerWidth", "7");
+    marker.setAttribute("markerHeight", "7");
+    marker.setAttribute("refX", "5");
+    marker.setAttribute("refY", "3");
+    marker.setAttribute("orient", "auto");
+    marker.setAttribute("markerUnits", "strokeWidth");
 
-    const path = document.createElementNS(svgNS,"path");
-    path.setAttribute("d","M0,0 L6,3 L0,6 Z");
-    path.setAttribute("fill",color);
+    const path = document.createElementNS(svgNS, "path");
+    path.setAttribute("d", "M0,0 L6,3 L0,6 Z");
+    path.setAttribute("fill", color);
 
     marker.appendChild(path);
     defs.appendChild(marker);
@@ -913,54 +909,31 @@ function renderArrows() {
 
   svg.appendChild(defs);
 
-  const markerIds = ["arrowGreen","arrowBlue","arrowGold"];
+  const markerIds = ["arrowGreen", "arrowBlue", "arrowGold"];
 
-  candidates.filter(Boolean).slice(0,3).forEach((candidate,index) => {
+  candidates.filter(Boolean).slice(0, 3).forEach((candidate, index) => {
     const move = parseUciMove(candidate.uci);
     if (!move) return;
 
-    const start = square; fi++) {
-      const square = files[fi] + ranks[ri];
-      const piece = game.get(square);
+    const start = squareCenter(move.from);
+    const end = squareCenter(move.to);
 
-      const button = document.createElement("button");
-      button.className = "square";
+    if (!start || !end) return;
 
-      const fileIndex = "abcdefgh".indexOf(square[0]);
-      const rank = Number(square[1]);
+    const line = document.createElementNS(svgNS, "line");
+    line.setAttribute("x1", start.x);
+    line.setAttribute("y1", start.y);
+    line.setAttribute("x2", end.x);
+    line.setAttribute("y2", end.y);
+    line.setAttribute("class", "arrow-line arrow-" + (index + 1));
+    line.setAttribute("marker-end", "url(#" + markerIds[index] + ")");
 
-      button.classList.add(
-        (fileIndex + rank) % 2 === 0 ? "light" : "dark"
-      );
+    svg.appendChild(line);
+  });
 
-      if (selected === square) button.classList.add("selected");
-      if (legalTargets.includes(square)) button.classList.add("target");
-
-      if (lastMove) {
-        if (lastMove.from === square) button.classList.add("last-from");
-        if (lastMove.to === square) button.classList.add("last-to");
-      }
-
-      button.setAttribute("aria-label", square);
-
-      if (piece) {
-        const span = document.createElement("span");
-        span.className = "piece " +
-          (piece.color === "w" ? "white" : "black");
-        span.textContent = glyph[piece.color + piece.type];
-        button.appendChild(span);
-      }
-
-      button.addEventListener("click", () => onSquare(square));
-      boardEl.appendChild(button);
-    }
-  }
-
-  $("undo").disabled = game.history().length === 0;
-
-  renderHistory();
-  renderArrows();
+  boardEl.appendChild(svg);
 }
+
 
 /* User controls both sides */
 
