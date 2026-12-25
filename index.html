@@ -918,70 +918,69 @@ function renderArrows() {
 
   const markerIds = ["arrowGreen","arrowBlue","arrowGold"];
 
+  
   candidates.filter(Boolean).slice(0,3).forEach((candidate,index) => {
     const move = parseUciMove(candidate.uci);
     if (!move) return;
 
     const start = squareCenter(move.from);
-    const end = squareCenter(move.to););
-    }
+    const end = squareCenter(move.to);
 
-    grid.append(number, white, black);
-  }
+    if (!start || !end) return;
 
-  historyEl.innerHTML = "";
-  historyEl.appendChild(grid);
-  historyEl.scrollTop = historyEl.scrollHeight;
+    const line = document.createElementNS(svgNS,"line");
+    line.setAttribute("x1",start.x);
+    line.setAttribute("y1",start.y);
+    line.setAttribute("x2",end.x);
+    line.setAttribute("y2",end.y);
+    line.setAttribute("class","arrow-line arrow-" + (index + 1));
+    line.setAttribute("marker-end","url(#" + markerIds[index] + ")");
+
+    svg.appendChild(line);
+  });
+
+  boardEl.appendChild(svg);
 }
 
-/* New game */
-function newGame() {
-  game = new Chess();
+function squareCenter(square) {
+  const file = "abcdefgh".indexOf(square[0]);
+  const rank = Number(square[1]);
 
-  selected = null;
-  legalTargets = [];
-  lastMove = null;
+  if (file < 0 || rank < 1 || rank > 8) return null;
 
-  render();
-  updateStatus();
-}
+  const col = flipped ? 7 - file : file;
+  const row = flipped ? rank - 1 : 8 - rank;
 
-/* Undo one move */
-function undoMove() {
-  if (!game || !game.history().length) return;
-
-  game.undo();
-
-  selected = null;
-  legalTargets = [];
-
-  const history = game.history({verbose:true});
-
-  if (history.length) {
-    const last = history[history.length - 1];
-
-    lastMove = {
-      from:last.from,
-      to:last.to
-    };
-  } else {
-    lastMove = null;
-  }
-
-  render();
-  updateStatus();
+  return {
+    x:(col + 0.5) * 100,
+    y:(row + 0.5) * 100
+  };
 }
 
 /* Controls */
-$("newGame").addEventListener("click", newGame);
-$("undo").addEventListener("click", undoMove);
 
-$("flip").addEventListener("click", () => {
+$("newGame").addEventListener("click",newGame);
+$("undo").addEventListener("click",undoMove);
+
+$("flip").addEventListener("click",() => {
   flipped = !flipped;
   render();
 });
 
+$("analyze").addEventListener("click",requestAnalysis);
+$("stopAnalysis").addEventListener("click",stopAnalysis);
+
+$("toggleArrows").addEventListener("click",() => {
+  arrowsVisible = !arrowsVisible;
+
+  $("toggleArrows").textContent =
+    arrowsVisible ? "ซ่อนลูกศร" : "แสดงลูกศร";
+
+  renderArrows();
+});
+
 /* Start */
+
 if (typeof Chess !== "function") {
   setStatus("โหลดระบบกติกาหมากรุกไม่สำเร็จ กรุณารีเฟรช");
   engineState.textContent = "Chess library unavailable";
@@ -993,8 +992,9 @@ if (typeof Chess !== "function") {
 }
 
 })();
+
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
+  window.addEventListener("load",() => {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   });
 }
