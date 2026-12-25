@@ -59,7 +59,7 @@ function setStatus(s){statusEl.textContent=s}
 function sideName(s){return s==="w"?"ขาว":"ดำ"}
 function startEngine(){
   try{
-    worker=new Worker("stockfish-worker.js");
+    worker=new Worker("stockfish-19-lite-single.js");
     worker.onmessage=e=>handleEngineLine(String(e.data||"").trim());
     worker.onerror=(event)=>{engineFailed=true;engineState.textContent="โหลดเอนจินไม่สำเร็จ";setStatus("โหลด Stockfish ไม่สำเร็จ: "+(event.message||"ตรวจสอบอินเทอร์เน็ตหรือ CDN"))};
     engineState.textContent="กำลังโหลด Stockfish…";
