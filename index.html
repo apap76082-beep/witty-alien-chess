@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="th">
 <head>
@@ -143,7 +142,6 @@ button:disabled {opacity:.4;cursor:not-allowed}
   text-shadow:0 1px 1px #fff8;
 }
 
-/* Analysis arrows */
 #arrowLayer {
   position:absolute;
   inset:0;
@@ -205,7 +203,6 @@ button:disabled {opacity:.4;cursor:not-allowed}
 .history-cell:nth-child(3n+1) {color:var(--muted)}
 .history-cell.latest {background:#35527a;color:#fff}
 
-/* Analysis panel */
 .analysis-panel {
   background:#121b2a;
   border:1px solid #34445e;
@@ -307,23 +304,15 @@ button:disabled {opacity:.4;cursor:not-allowed}
         <option value="b">วิเคราะห์ฝ่ายดำ</option>
       </select>
 
-      <button id="analyze" class="primary" disabled>
-        วิเคราะห์
-      </button>
-
-      <button id="stopAnalysis" disabled>
-        หยุด
-      </button>
+      <button id="analyze" class="primary" disabled>วิเคราะห์</button>
+      <button id="stopAnalysis" disabled>หยุด</button>
     </div>
 
     <div class="analysis-controls" style="margin-top:9px">
       <button id="toggleArrows">ซ่อนลูกศร</button>
     </div>
 
-    <div id="analysisStatus">
-      รอการวิเคราะห์
-    </div>
-
+    <div id="analysisStatus">รอการวิเคราะห์</div>
     <div id="candidates"></div>
 
     <p class="analysis-note">
@@ -378,6 +367,7 @@ let lastMove = null;
 let engineBusy = false;
 let acceptInfo = false;
 let pendingAnalysis = null;
+let activeAnalysis = null;
 let candidates = [];
 let arrowsVisible = true;
 
@@ -429,9 +419,12 @@ function startEngine() {
           pendingAnalysis = null;
           startAnalysis(next);
         } else {
+          activeAnalysis = null;
+
+          $("analyze").disabled = !engineReady;
           $("stopAnalysis").disabled = true;
 
-          if ($("analysisStatus").textContent === "กำลังวิเคราะห์…") {
+          if ($("analysisStatus").textContent.startsWith("กำลังวิเคราะห์ฝ่าย")) {
             $("analysisStatus").textContent = "วิเคราะห์เสร็จแล้ว";
           }
         }
@@ -443,6 +436,8 @@ function startEngine() {
       engineReady = false;
       engineBusy = false;
       acceptInfo = false;
+      pendingAnalysis = null;
+      activeAnalysis = null;
 
       engineState.textContent = "Stockfish ไม่พร้อม";
       $("analyze").disabled = true;
@@ -490,6 +485,441 @@ function render() {
 
   for (let ri = 0; ri < 8; ri++) {
     for (let fi = 0; fi < 8; fi++) {
+      const square = files[fi] + ranks[ri];
+      const piece = game.get(square);
+
+      const button = document.createElement("button");
+      button.className = "square";
+
+      const fileIndex = "abcdefgh".indexOf(square[0]);
+      const rank = Number(square[1]);
+
+      button.classList.add(
+        (fileIndex + rank) % 2 === 0 ? "light" : "dark"
+      );
+
+      if (selected === square) button.classList.add("selected");
+      if (legalTargets.includes(square)) button.classList.add("target");
+
+      if (lastMove) {
+        if (lastMove.from === square) button.classList.add("last-from");
+        if (lastMove.to === square) button.classList.add("last-to");
+      }
+
+      button.setAttribute("aria-label", square);
+
+      if (piece) {
+        const span = document.createElement("span");
+        span.className = "piece " +
+          (piece.color === "w" ? "white" : "black");
+        span.textContent = glyph[piece.color + piece.type];
+        button.appendChild(span);
+      }
+
+      button.addEventListener("click", () => onSquare(square));
+      boardEl.appendChild(button);
+    }
+  }
+
+  $("undo").disabled = game.history().length === 0;
+
+  renderHistory();
+  renderArrows();
+}
+
+/* User controls both sides */
+
+function onSquare(square) {
+  if (game.game_over()) return;
+
+  const piece = game.get(square);
+
+  if (selected && legalTargets.includes(square)) {
+    const from = selected;
+    const movingPiece = game.get(from);
+
+    const promotion =
+      movingPiece &&
+      movingPiece.type === "p" &&
+      (square[1] === "1" || square[1] === "8")
+        ? "q"
+        : undefined;
+
+    const move = game.move({
+      from,
+      to:square,
+      promotion
+    });
+
+    selected = null;
+    legalTargets = [];
+
+    if (move) {
+      cancelAnalysis("ตำแหน่งเปลี่ยนแล้ว กรุณาวิเคราะห์ใหม่");
+
+      lastMove = {
+        from:move.from,
+        to:move.to
+      };
+
+      candidates = [];
+      render();
+      updateStatus();
+      return;
+    }
+  }
+
+  if (piece && piece.color === game.turn()) {
+    selected = square;
+
+    legalTargets = game
+      .moves({square,verbose:true})
+      .map(move => move.to);
+
+  } else {
+    selected = null;
+    legalTargets = [];
+  }
+
+  render();
+}
+
+/* Move history */
+
+function renderHistory() {
+  const historyEl = $("history");
+  const moves = game.history();
+
+  if (!moves.length) {
+    historyEl.innerHTML =
+      '<span style="color:#aab4c5;font-size:12px">ยังไม่มีการเดิน</span>';
+    return;
+  }
+
+  const grid = document.createElement("div");
+  grid.className = "history-grid";
+
+  for (let i = 0; i < moves.length; i += 2) {
+    const number = document.createElement("div");
+    number.className = "history-cell";
+    number.textContent = (i / 2 + 1) + ".";
+
+    const white = document.createElement("div");
+    white.className = "history-cell";
+    white.textContent = moves[i];
+
+    if (i === moves.length - 1) white.classList.add("latest");
+
+    const black = document.createElement("div");
+    black.className = "history-cell";
+    black.textContent = moves[i + 1] || "";
+
+    if (i + 1 === moves.length - 1) black.classList.add("latest");
+
+    grid.append(number,white,black);
+  }
+
+  historyEl.innerHTML = "";
+  historyEl.appendChild(grid);
+  historyEl.scrollTop = historyEl.scrollHeight;
+}
+
+/* New game */
+
+function newGame() {
+  cancelAnalysis("เกมใหม่ — พร้อมวิเคราะห์");
+  game = new Chess();
+
+  selected = null;
+  legalTargets = [];
+  lastMove = null;
+  candidates = [];
+
+  render();
+  updateStatus();
+  renderCandidates();
+}
+
+/* Undo one move */
+
+function undoMove() {
+  if (!game || !game.history().length) return;
+
+  cancelAnalysis("ตำแหน่งเปลี่ยนแล้ว กรุณาวิเคราะห์ใหม่");
+
+  game.undo();
+
+  selected = null;
+  legalTargets = [];
+  candidates = [];
+
+  const history = game.history({verbose:true});
+
+  if (history.length) {
+    const last = history[history.length - 1];
+
+    lastMove = {
+      from:last.from,
+      to:last.to
+    };
+  } else {
+    lastMove = null;
+  }
+
+  render();
+  updateStatus();
+  renderCandidates();
+}
+
+/* Build analysis FEN */
+
+function getAnalysisFen(side) {
+  const fenParts = game.fen().split(" ");
+  fenParts[1] = side;
+  return fenParts.join(" ");
+}
+
+/* Analysis control */
+
+function requestAnalysis() {
+  if (!engineReady || engineFailed || !worker) {
+    $("analysisStatus").textContent = "Stockfish ยังไม่พร้อม";
+    return;
+  }
+
+  if (game.game_over()) {
+    $("analysisStatus").textContent = "เกมจบแล้ว ไม่สามารถวิเคราะห์ตาเดินได้";
+    return;
+  }
+
+  const side = $("analysisSide").value;
+
+  const config = {
+    side,
+    fen:getAnalysisFen(side)
+  };
+
+  if (engineBusy) {
+    pendingAnalysis = config;
+    acceptInfo = false;
+    $("analysisStatus").textContent = "กำลังเปลี่ยนการวิเคราะห์…";
+    worker.postMessage("stop");
+    return;
+  }
+
+  startAnalysis(config);
+}
+
+function startAnalysis(config) {
+  if (!engineReady || !worker) return;
+
+  candidates = [];
+  renderCandidates();
+
+  activeAnalysis = config;
+  engineBusy = true;
+  acceptInfo = true;
+
+  $("analyze").disabled = true;
+  $("stopAnalysis").disabled = false;
+
+  $("analysisStatus").textContent =
+    "กำลังวิเคราะห์ฝ่าย" + sideName(config.side) + "…";
+
+  try {
+    worker.postMessage("position fen " + config.fen);
+    worker.postMessage("go movetime 2500");
+  } catch (error) {
+    engineBusy = false;
+    acceptInfo = false;
+    activeAnalysis = null;
+
+    $("analyze").disabled = false;
+    $("stopAnalysis").disabled = true;
+    $("analysisStatus").textContent = "ส่งคำสั่งวิเคราะห์ไม่สำเร็จ";
+  }
+}
+
+function cancelAnalysis(message) {
+  pendingAnalysis = null;
+  activeAnalysis = null;
+  acceptInfo = false;
+
+  if (engineBusy && worker) {
+    worker.postMessage("stop");
+  } else {
+    engineBusy = false;
+  }
+
+  $("analyze").disabled = !engineReady;
+  $("stopAnalysis").disabled = true;
+
+  candidates = [];
+  renderCandidates();
+
+  $("analysisStatus").textContent = message || "หยุดการวิเคราะห์แล้ว";
+}
+
+function stopAnalysis() {
+  pendingAnalysis = null;
+  cancelAnalysis("หยุดการวิเคราะห์แล้ว");
+}
+
+/* Parse Stockfish UCI information */
+
+function processEngineInfo(line) {
+  const depthMatch = line.match(/\bdepth (\d+)/);
+  const multiMatch = line.match(/\bmultipv (\d+)/);
+  const scoreMatch = line.match(/\bscore (cp|mate) (-?\d+)/);
+  const pvMatch = line.match(/\bpv (.+)$/);
+
+  if (!multiMatch || !scoreMatch || !pvMatch) return;
+  if (!activeAnalysis) return;
+
+  const rank = Number(multiMatch[1]);
+  const depth = depthMatch ? Number(depthMatch[1]) : 0;
+  const scoreType = scoreMatch[1];
+  const scoreValue = Number(scoreMatch[2]);
+  const pv = pvMatch[1].trim().split(/\s+/);
+
+  if (!pv.length) return;
+
+  const firstMove = parseUciMove(pv[0]);
+  if (!firstMove) return;
+
+  const analysisFen = activeAnalysis.fen;
+
+  let san = pv[0];
+
+  try {
+    const tempGame = new Chess(analysisFen);
+
+    const move = tempGame.move({
+      from:firstMove.from,
+      to:firstMove.to,
+      promotion:firstMove.promotion
+    });
+
+    if (move) san = move.san;
+  } catch (error) {
+    // Keep UCI notation if SAN conversion is unavailable.
+  }
+
+  const score = scoreType === "cp"
+    ? (scoreValue / 100).toFixed(2)
+    : "M" + scoreValue;
+
+  candidates[rank - 1] = {
+    rank,
+    san,
+    uci:pv[0],
+    score,
+    depth,
+    pv:pv.slice(0,7).join(" ")
+  };
+
+  renderCandidates();
+}
+
+function parseUciMove(uci) {
+  if (!uci || uci.length < 4) return null;
+
+  return {
+    from:uci.slice(0,2),
+    to:uci.slice(2,4),
+    promotion:uci.length > 4 ? uci[4] : undefined
+  };
+}
+
+/* Candidate display */
+
+function renderCandidates() {
+  const container = $("candidates");
+  container.innerHTML = "";
+
+  candidates
+    .filter(Boolean)
+    .slice(0,3)
+    .forEach(candidate => {
+      const row = document.createElement("div");
+      row.className = "candidate";
+
+      const rank = document.createElement("div");
+      rank.className = "candidate-rank";
+      rank.textContent = "#" + candidate.rank;
+
+      const detail = document.createElement("div");
+
+      const move = document.createElement("div");
+      move.className = "candidate-move";
+      move.textContent = candidate.san;
+
+      const line = document.createElement("div");
+      line.className = "candidate-line";
+      line.textContent =
+        "Depth " + candidate.depth + " · " + candidate.pv;
+
+      detail.append(move,line);
+
+      const score = document.createElement("div");
+      score.className = "candidate-score";
+      score.textContent = candidate.score;
+
+      row.append(rank,detail,score);
+      container.appendChild(row);
+    });
+
+  renderArrows();
+}
+
+/* Draw analysis arrows */
+
+function renderArrows() {
+  const old = $("arrowLayer");
+  if (old) old.remove();
+
+  if (!arrowsVisible || !candidates.length) return;
+
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNS,"svg");
+
+  svg.setAttribute("id","arrowLayer");
+  svg.setAttribute("viewBox","0 0 800 800");
+  svg.setAttribute("preserveAspectRatio","none");
+
+  const defs = document.createElementNS(svgNS,"defs");
+
+  [
+    ["arrowGreen","#35e58b"],
+    ["arrowBlue","#42baff"],
+    ["arrowGold","#ffca55"]
+  ].forEach(([id,color]) => {
+    const marker = document.createElementNS(svgNS,"marker");
+    marker.setAttribute("id",id);
+    marker.setAttribute("markerWidth","7");
+    marker.setAttribute("markerHeight","7");
+    marker.setAttribute("refX","5");
+    marker.setAttribute("refY","3");
+    marker.setAttribute("orient","auto");
+    marker.setAttribute("markerUnits","strokeWidth");
+
+    const path = document.createElementNS(svgNS,"path");
+    path.setAttribute("d","M0,0 L6,3 L0,6 Z");
+    path.setAttribute("fill",color);
+
+    marker.appendChild(path);
+    defs.appendChild(marker);
+  });
+
+  svg.appendChild(defs);
+
+  const markerIds = ["arrowGreen","arrowBlue","arrowGold"];
+
+  candidates.filter(Boolean).slice(0,3).forEach((candidate,index) => {
+    const move = parseUciMove(candidate.uci);
+    if (!move) return;
+
+    const start = square; fi++) {
       const square = files[fi] + ranks[ri];
       const piece = game.get(square);
 
