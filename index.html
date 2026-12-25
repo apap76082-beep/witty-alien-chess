@@ -10,13 +10,11 @@
 
 <style>
 :root {
-  color-scheme: dark;
+  color-scheme:dark;
   --bg:#101522;
   --panel:#1b2435;
   --muted:#aab4c5;
   --accent:#86b7ff;
-  --light:#e8edf5;
-  --dark:#71839b;
 }
 
 * {box-sizing:border-box}
@@ -30,27 +28,11 @@ body {
   padding:16px;
 }
 
-main {
-  width:min(100%,600px);
-  margin:auto;
-}
+main {width:min(100%,600px);margin:auto}
 
-.top {
-  text-align:center;
-  margin:5px 0 18px;
-}
-
-.top h1 {
-  font-size:clamp(23px,6vw,32px);
-  margin:0;
-  letter-spacing:1px;
-}
-
-.top p {
-  color:var(--muted);
-  margin:5px 0 0;
-  font-size:13px;
-}
+.top {text-align:center;margin:5px 0 18px}
+.top h1 {font-size:clamp(23px,6vw,32px);margin:0;letter-spacing:1px}
+.top p {color:var(--muted);margin:5px 0 0;font-size:13px}
 
 .panel {
   background:var(--panel);
@@ -69,25 +51,18 @@ main {
   margin-bottom:12px;
 }
 
-button {
+button,select {
   font:inherit;
   border:1px solid #43516a;
   border-radius:10px;
   padding:9px 12px;
   background:#26334a;
   color:#fff;
-  cursor:pointer;
 }
 
-button.primary {
-  background:#3569ad;
-  border-color:#568bd0;
-}
-
-button:disabled {
-  opacity:.4;
-  cursor:not-allowed;
-}
+button {cursor:pointer}
+button.primary {background:#3569ad;border-color:#568bd0}
+button:disabled {opacity:.4;cursor:not-allowed}
 
 #status {
   min-height:24px;
@@ -168,6 +143,28 @@ button:disabled {
   text-shadow:0 1px 1px #fff8;
 }
 
+/* Analysis arrows */
+#arrowLayer {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:5;
+  pointer-events:none;
+  overflow:visible;
+}
+
+.arrow-line {
+  fill:none;
+  stroke-width:9;
+  stroke-linecap:round;
+  opacity:.82;
+}
+
+.arrow-1 {stroke:#35e58b}
+.arrow-2 {stroke:#42baff;opacity:.7}
+.arrow-3 {stroke:#ffca55;opacity:.65}
+
 .info {
   display:flex;
   justify-content:space-between;
@@ -178,12 +175,7 @@ button:disabled {
   flex-wrap:wrap;
 }
 
-.actions {
-  display:flex;
-  gap:8px;
-  margin-top:14px;
-}
-
+.actions {display:flex;gap:8px;margin-top:14px}
 .actions button {flex:1}
 
 .section-title {
@@ -209,19 +201,58 @@ button:disabled {
   font-size:13px;
 }
 
-.history-cell {
-  padding:5px 7px;
-  border-radius:6px;
+.history-cell {padding:5px 7px;border-radius:6px}
+.history-cell:nth-child(3n+1) {color:var(--muted)}
+.history-cell.latest {background:#35527a;color:#fff}
+
+/* Analysis panel */
+.analysis-panel {
+  background:#121b2a;
+  border:1px solid #34445e;
+  border-radius:12px;
+  padding:12px;
 }
 
-.history-cell:nth-child(3n+1) {
+.analysis-controls {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+}
+
+.analysis-controls select {flex:1;min-width:110px}
+
+.analysis-note {
+  font-size:12px;
   color:var(--muted);
+  line-height:1.5;
+  margin:9px 0 0;
 }
 
-.history-cell.latest {
-  background:#35527a;
-  color:#fff;
+#analysisStatus {
+  color:#bcd6ff;
+  font-size:12px;
+  margin-top:10px;
+  min-height:18px;
 }
+
+.candidate {
+  display:grid;
+  grid-template-columns:30px 1fr auto;
+  gap:8px;
+  align-items:center;
+  padding:10px 7px;
+  border-top:1px solid #303d54;
+  font-size:13px;
+}
+
+.candidate:first-child {margin-top:10px}
+.candidate-rank {color:var(--muted)}
+.candidate-move {font-weight:700;color:#fff}
+.candidate-line {font-size:11px;color:var(--muted);margin-top:3px}
+.candidate-score {color:#a9d5ff;font-weight:700;text-align:right}
+
+#candidates:empty {display:none}
 
 .note {
   color:var(--muted);
@@ -266,15 +297,52 @@ button:disabled {
     <button id="flip">หมุนกระดาน</button>
   </div>
 
+  <div class="section-title">Stockfish Analysis</div>
+
+  <div class="analysis-panel">
+
+    <div class="analysis-controls">
+      <select id="analysisSide" aria-label="เลือกฝ่ายที่ต้องการวิเคราะห์">
+        <option value="w">วิเคราะห์ฝ่ายขาว</option>
+        <option value="b">วิเคราะห์ฝ่ายดำ</option>
+      </select>
+
+      <button id="analyze" class="primary" disabled>
+        วิเคราะห์
+      </button>
+
+      <button id="stopAnalysis" disabled>
+        หยุด
+      </button>
+    </div>
+
+    <div class="analysis-controls" style="margin-top:9px">
+      <button id="toggleArrows">ซ่อนลูกศร</button>
+    </div>
+
+    <div id="analysisStatus">
+      รอการวิเคราะห์
+    </div>
+
+    <div id="candidates"></div>
+
+    <p class="analysis-note">
+      Stockfish วิเคราะห์ตำแหน่งปัจจุบันและแสดงตัวเลือกการเดิน
+      โดยไม่เดินหมากแทนผู้เล่น
+      หากเลือกฝ่ายที่ยังไม่ถึงตาเดิน จะวิเคราะห์ในสถานการณ์สมมติ
+    </p>
+
+  </div>
+
   <div class="section-title">ประวัติการเดิน</div>
+
   <div id="history" class="history">
     <span style="color:#aab4c5;font-size:12px">ยังไม่มีการเดิน</span>
   </div>
 
   <p class="note">
-    Version 0.4.0 — Manual Chess Mode.
+    Version 0.4.1 — Stockfish Analysis.
     ผู้เล่นควบคุมทั้งสองฝ่ายด้วยตนเอง
-    Stockfish เตรียมไว้สำหรับระบบวิเคราะห์ในขั้นต่อไป
   </p>
 
 </section>
@@ -307,6 +375,14 @@ let legalTargets = [];
 let flipped = false;
 let lastMove = null;
 
+let engineBusy = false;
+let acceptInfo = false;
+let pendingAnalysis = null;
+let candidates = [];
+let arrowsVisible = true;
+
+/* General helpers */
+
 function sideName(side) {
   return side === "w" ? "ขาว" : "ดำ";
 }
@@ -316,6 +392,7 @@ function setStatus(text) {
 }
 
 /* Stockfish initialization */
+
 function startEngine() {
   try {
     worker = new Worker("stockfish-19-lite-single.js");
@@ -324,6 +401,7 @@ function startEngine() {
       const line = String(event.data || "").trim();
 
       if (line === "uciok") {
+        worker.postMessage("setoption name MultiPV value 3");
         worker.postMessage("isready");
         return;
       }
@@ -331,13 +409,45 @@ function startEngine() {
       if (line === "readyok") {
         engineReady = true;
         engineState.textContent = "Stockfish พร้อมแล้ว";
+        $("analyze").disabled = false;
         return;
+      }
+
+      if (line.startsWith("info ")) {
+        if (acceptInfo) {
+          processEngineInfo(line);
+        }
+        return;
+      }
+
+      if (line.startsWith("bestmove ")) {
+        engineBusy = false;
+        acceptInfo = false;
+
+        if (pendingAnalysis) {
+          const next = pendingAnalysis;
+          pendingAnalysis = null;
+          startAnalysis(next);
+        } else {
+          $("stopAnalysis").disabled = true;
+
+          if ($("analysisStatus").textContent === "กำลังวิเคราะห์…") {
+            $("analysisStatus").textContent = "วิเคราะห์เสร็จแล้ว";
+          }
+        }
       }
     };
 
     worker.onerror = () => {
       engineFailed = true;
+      engineReady = false;
+      engineBusy = false;
+      acceptInfo = false;
+
       engineState.textContent = "Stockfish ไม่พร้อม";
+      $("analyze").disabled = true;
+      $("stopAnalysis").disabled = true;
+      $("analysisStatus").textContent = "เกิดข้อผิดพลาดในการโหลด Engine";
     };
 
     engineState.textContent = "กำลังโหลด Stockfish…";
@@ -349,7 +459,8 @@ function startEngine() {
   }
 }
 
-/* Status */
+/* Game status */
+
 function updateStatus() {
   $("turn").textContent = "ตาเดิน: " + sideName(game.turn());
 
@@ -365,6 +476,7 @@ function updateStatus() {
 }
 
 /* Board rendering */
+
 function render() {
   boardEl.innerHTML = "";
 
@@ -378,7 +490,6 @@ function render() {
 
   for (let ri = 0; ri < 8; ri++) {
     for (let fi = 0; fi < 8; fi++) {
-
       const square = files[fi] + ranks[ri];
       const piece = game.get(square);
 
@@ -392,21 +503,12 @@ function render() {
         (fileIndex + rank) % 2 === 0 ? "light" : "dark"
       );
 
-      if (selected === square) {
-        button.classList.add("selected");
-      }
-
-      if (legalTargets.includes(square)) {
-        button.classList.add("target");
-      }
+      if (selected === square) button.classList.add("selected");
+      if (legalTargets.includes(square)) button.classList.add("target");
 
       if (lastMove) {
-        if (lastMove.from === square) {
-          button.classList.add("last-from");
-        }
-        if (lastMove.to === square) {
-          button.classList.add("last-to");
-        }
+        if (lastMove.from === square) button.classList.add("last-from");
+        if (lastMove.to === square) button.classList.add("last-to");
       }
 
       button.setAttribute("aria-label", square);
@@ -415,22 +517,23 @@ function render() {
         const span = document.createElement("span");
         span.className = "piece " +
           (piece.color === "w" ? "white" : "black");
-
         span.textContent = glyph[piece.color + piece.type];
         button.appendChild(span);
       }
 
       button.addEventListener("click", () => onSquare(square));
-
       boardEl.appendChild(button);
     }
   }
 
   $("undo").disabled = game.history().length === 0;
+
   renderHistory();
+  renderArrows();
 }
 
 /* User controls both sides */
+
 function onSquare(square) {
   if (game.game_over()) return;
 
@@ -449,7 +552,7 @@ function onSquare(square) {
 
     const move = game.move({
       from,
-      to: square,
+      to:square,
       promotion
     });
 
@@ -457,11 +560,14 @@ function onSquare(square) {
     legalTargets = [];
 
     if (move) {
+      cancelAnalysis("ตำแหน่งเปลี่ยนแล้ว กรุณาวิเคราะห์ใหม่");
+
       lastMove = {
-        from: move.from,
-        to: move.to
+        from:move.from,
+        to:move.to
       };
 
+      candidates = [];
       render();
       updateStatus();
       return;
@@ -472,7 +578,7 @@ function onSquare(square) {
     selected = square;
 
     legalTargets = game
-      .moves({square, verbose:true})
+      .moves({square,verbose:true})
       .map(move => move.to);
 
   } else {
@@ -484,6 +590,7 @@ function onSquare(square) {
 }
 
 /* Move history */
+
 function renderHistory() {
   const historyEl = $("history");
   const moves = game.history();
@@ -506,16 +613,317 @@ function renderHistory() {
     white.className = "history-cell";
     white.textContent = moves[i];
 
-    if (i === moves.length - 1) {
-      white.classList.add("latest");
-    }
+    if (i === moves.length - 1) white.classList.add("latest");
 
     const black = document.createElement("div");
     black.className = "history-cell";
     black.textContent = moves[i + 1] || "";
 
-    if (i + 1 === moves.length - 1) {
-      black.classList.add("latest");
+    if (i + 1 === moves.length - 1) black.classList.add("latest");
+
+    grid.append(number,white,black);
+  }
+
+  historyEl.innerHTML = "";
+  historyEl.appendChild(grid);
+  historyEl.scrollTop = historyEl.scrollHeight;
+}
+
+/* New game */
+
+function newGame() {
+  cancelAnalysis("เกมใหม่ — พร้อมวิเคราะห์");
+  game = new Chess();
+
+  selected = null;
+  legalTargets = [];
+  lastMove = null;
+  candidates = [];
+
+  render();
+  updateStatus();
+  renderCandidates();
+}
+
+/* Undo one move */
+
+function undoMove() {
+  if (!game || !game.history().length) return;
+
+  cancelAnalysis("ตำแหน่งเปลี่ยนแล้ว กรุณาวิเคราะห์ใหม่");
+
+  game.undo();
+
+  selected = null;
+  legalTargets = [];
+  candidates = [];
+
+  const history = game.history({verbose:true});
+
+  if (history.length) {
+    const last = history[history.length - 1];
+
+    lastMove = {
+      from:last.from,
+      to:last.to
+    };
+  } else {
+    lastMove = null;
+  }
+
+  render();
+  updateStatus();
+  renderCandidates();
+}
+
+/* Build analysis FEN */
+
+function getAnalysisFen(side) {
+  const fenParts = game.fen().split(" ");
+
+  // Change only the hypothetical side to move.
+  // The actual game position remains unchanged.
+  fenParts[1] = side;
+
+  return fenParts.join(" ");
+}
+
+/* Analysis control */
+
+function requestAnalysis() {
+  if (!engineReady || engineFailed || !worker) {
+    $("analysisStatus").textContent = "Stockfish ยังไม่พร้อม";
+    return;
+  }
+
+  if (game.game_over()) {
+    $("analysisStatus").textContent = "เกมจบแล้ว ไม่สามารถวิเคราะห์ตาเดินได้";
+    return;
+  }
+
+  const config = {
+    side:$("analysisSide").value,
+    fen:getAnalysisFen($("analysisSide").value)
+  };
+
+  if (engineBusy) {
+    pendingAnalysis = config;
+    acceptInfo = false;
+    $("analysisStatus").textContent = "กำลังเปลี่ยนการวิเคราะห์…";
+    worker.postMessage("stop");
+    return;
+  }
+
+  startAnalysis(config);
+}
+
+function startAnalysis(config) {
+  if (!engineReady || !worker) return;
+
+  candidates = [];
+  renderCandidates();
+
+  engineBusy = true;
+  acceptInfo = true;
+
+  $("analyze").disabled = true;
+  $("stopAnalysis").disabled = false;
+
+  $("analysisStatus").textContent =
+    "กำลังวิเคราะห์ฝ่าย" + sideName(config.side) + "…";
+
+  try {
+    worker.postMessage("position fen " + config.fen);
+    worker.postMessage("go movetime 2500");
+  } catch (error) {
+    engineBusy = false;
+    acceptInfo = false;
+    $("analyze").disabled = false;
+    $("stopAnalysis").disabled = true;
+    $("analysisStatus").textContent = "ส่งคำสั่งวิเคราะห์ไม่สำเร็จ";
+  }
+}
+
+function cancelAnalysis(message) {
+  pendingAnalysis = null;
+  acceptInfo = false;
+
+  if (engineBusy && worker) {
+    worker.postMessage("stop");
+  } else {
+    engineBusy = false;
+  }
+
+  $("analyze").disabled = !engineReady;
+  $("stopAnalysis").disabled = true;
+
+  candidates = [];
+  renderCandidates();
+
+  $("analysisStatus").textContent = message || "หยุดการวิเคราะห์แล้ว";
+}
+
+function stopAnalysis() {
+  pendingAnalysis = null;
+  cancelAnalysis("หยุดการวิเคราะห์แล้ว");
+}
+
+/* Parse Stockfish UCI information */
+
+function processEngineInfo(line) {
+  const depthMatch = line.match(/\bdepth (\d+)/);
+  const multiMatch = line.match(/\bmultipv (\d+)/);
+  const scoreMatch = line.match(/\bscore (cp|mate) (-?\d+)/);
+  const pvMatch = line.match(/\bpv (.+)$/);
+
+  if (!multiMatch || !scoreMatch || !pvMatch) return;
+
+  const rank = Number(multiMatch[1]);
+  const depth = depthMatch ? Number(depthMatch[1]) : 0;
+  const scoreType = scoreMatch[1];
+  const scoreValue = Number(scoreMatch[2]);
+  const pv = pvMatch[1].trim().split(/\s+/);
+
+  if (!pv.length) return;
+
+  const firstMove = parseUciMove(pv[0]);
+  if (!firstMove) return;
+
+  const side = $("analysisSide").value;
+  const analysisFen = getAnalysisFen(side);
+
+  let san = pv[0];
+
+  try {
+    const tempGame = new Chess(analysisFen);
+
+    const move = tempGame.move({
+      from:firstMove.from,
+      to:firstMove.to,
+      promotion:firstMove.promotion
+    });
+
+    if (move) san = move.san;
+  } catch (error) {
+    // Keep UCI notation if SAN conversion is unavailable.
+  }
+
+  const score = scoreType === "cp"
+    ? (scoreValue / 100).toFixed(2)
+    : "M" + scoreValue;
+
+  candidates[rank - 1] = {
+    rank,
+    san,
+    uci:pv[0],
+    score,
+    depth,
+    pv:pv.slice(0,7).join(" ")
+  };
+
+  renderCandidates();
+}
+
+function parseUciMove(uci) {
+  if (!uci || uci.length < 4) return null;
+
+  return {
+    from:uci.slice(0,2),
+    to:uci.slice(2,4),
+    promotion:uci.length > 4 ? uci[4] : undefined
+  };
+}
+
+/* Candidate display */
+
+function renderCandidates() {
+  const container = $("candidates");
+  container.innerHTML = "";
+
+  candidates
+    .filter(Boolean)
+    .slice(0,3)
+    .forEach(candidate => {
+      const row = document.createElement("div");
+      row.className = "candidate";
+
+      const rank = document.createElement("div");
+      rank.className = "candidate-rank";
+      rank.textContent = "#" + candidate.rank;
+
+      const detail = document.createElement("div");
+
+      const move = document.createElement("div");
+      move.className = "candidate-move";
+      move.textContent = candidate.san;
+
+      const line = document.createElement("div");
+      line.className = "candidate-line";
+      line.textContent =
+        "Depth " + candidate.depth + " · " + candidate.pv;
+
+      detail.append(move,line);
+
+      const score = document.createElement("div");
+      score.className = "candidate-score";
+      score.textContent = candidate.score;
+
+      row.append(rank,detail,score);
+      container.appendChild(row);
+    });
+
+  renderArrows();
+}
+
+/* Draw analysis arrows */
+
+function renderArrows() {
+  const old = $("arrowLayer");
+  if (old) old.remove();
+
+  if (!arrowsVisible || !candidates.length) return;
+
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNS,"svg");
+
+  svg.setAttribute("id","arrowLayer");
+  svg.setAttribute("viewBox","0 0 800 800");
+  svg.setAttribute("preserveAspectRatio","none");
+
+  const defs = document.createElementNS(svgNS,"defs");
+
+  [
+    ["arrowGreen","#35e58b"],
+    ["arrowBlue","#42baff"],
+    ["arrowGold","#ffca55"]
+  ].forEach(([id,color]) => {
+    const marker = document.createElementNS(svgNS,"marker");
+    marker.setAttribute("id",id);
+    marker.setAttribute("markerWidth","7");
+    marker.setAttribute("markerHeight","7");
+    marker.setAttribute("refX","5");
+    marker.setAttribute("refY","3");
+    marker.setAttribute("orient","auto");
+    marker.setAttribute("markerUnits","strokeWidth");
+
+    const path = document.createElementNS(svgNS,"path");
+    path.setAttribute("d","M0,0 L6,3 L0,6 Z");
+    path.setAttribute("fill",color);
+
+    marker.appendChild(path);
+    defs.appendChild(marker);
+  });
+
+  svg.appendChild(defs);
+
+  const markerIds = ["arrowGreen","arrowBlue","arrowGold"];
+
+  candidates.filter(Boolean).slice(0,3).forEach((candidate,index) => {
+    const move = parseUciMove(candidate.uci);
+    if (!move) return;
+
+    const start = squareCenter(move.from);
+    const end = squareCenter(move.to););
     }
 
     grid.append(number, white, black);
