@@ -865,10 +865,14 @@ function renderCandidates() {
       score.className = "candidate-score";
       score.textContent = candidate.score;
 
-      row.append(rank,detail,score);
+            row.append(rank,detail,score);
       container.appendChild(row);
     });
 
+  renderArrows();
+}
+
+/* Draw analysis arrows */
 
 function renderArrows() {
   const old = $("arrowLayer");
