@@ -1,4 +1,4 @@
-const CACHE_NAME = "witty-alien-chess-v03";
+const CACHE_NAME = "witty-alien-chess-v031";
 const APP_FILES = ["./", "./index.html", "./manifest.json", "./stockfish-worker.js"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));

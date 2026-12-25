@@ -61,12 +61,18 @@ function startEngine(){
   try{
     worker=new Worker("stockfish-worker.js");
     worker.onmessage=e=>handleEngineLine(String(e.data||"").trim());
-    worker.onerror=()=>{engineFailed=true;engineState.textContent="โหลดเอนจินไม่สำเร็จ";setStatus("โหลด Stockfish ไม่สำเร็จ กรุณารีเฟรชและตรวจสอบอินเทอร์เน็ต")};
+    worker.onerror=(event)=>{engineFailed=true;engineState.textContent="โหลดเอนจินไม่สำเร็จ";setStatus("โหลด Stockfish ไม่สำเร็จ: "+(event.message||"ตรวจสอบอินเทอร์เน็ตหรือ CDN"))};
     engineState.textContent="กำลังโหลด Stockfish…";
     worker.postMessage("uci"); waitingUci=true;
   }catch(err){engineFailed=true;engineState.textContent="เอนจินไม่พร้อม";setStatus("เบราว์เซอร์ไม่สามารถเริ่ม Stockfish ได้")}
 }
 function handleEngineLine(line){
+  if(line.startsWith("ENGINE_LOAD_ERROR:")){
+    engineFailed=true;
+    engineState.textContent="โหลดเอนจินไม่สำเร็จ";
+    setStatus(line);
+    return;
+  }
   if(line==="uciok" && waitingUci){waitingUci=false;worker.postMessage("isready");waitingReady=true;return}
   if(line==="readyok" && waitingReady){waitingReady=false;engineReady=true;engineState.textContent="Stockfish พร้อมแล้ว";setStatus("พร้อมเล่น");render();maybeBotMove();return}
   if(line.startsWith("bestmove") && thinking){
