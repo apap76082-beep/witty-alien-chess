@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="th">
 <head>
@@ -6,156 +7,588 @@
 <meta name="theme-color" content="#111827">
 <link rel="manifest" href="manifest.json">
 <title>Witty Alien Chess</title>
+
 <style>
-:root{color-scheme:dark;--bg:#101522;--panel:#1b2435;--muted:#aab4c5;--light:#e8edf5;--dark:#66758c;--accent:#86b7ff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#202c43,#101522 60%);color:#f5f7fb;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding:18px}
-main{width:min(100%,560px);margin:auto}.top{text-align:center;margin:4px 0 16px}.top h1{font-size:clamp(23px,6vw,32px);margin:0}.top p{color:var(--muted);margin:5px 0 0;font-size:13px}
-.panel{background:var(--panel);border:1px solid #303d54;border-radius:18px;padding:14px;box-shadow:0 14px 40px #0004}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
-select,button{font:inherit;border:1px solid #43516a;border-radius:10px;padding:9px 12px;background:#26334a;color:#fff}
-button{cursor:pointer}button.primary{background:#3569ad;border-color:#568bd0}button:disabled{opacity:.45;cursor:not-allowed}
-#status{min-height:24px;text-align:center;color:#dbe8ff;font-size:14px;margin:6px 0 10px}
-#board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border:3px solid #34445e;border-radius:8px;overflow:hidden;touch-action:manipulation}
-.square{border:0;border-radius:0;padding:0;display:grid;place-items:center;position:relative;min-width:0;aspect-ratio:1}
-.square.light{background:#e5e7eb}.square.dark{background:#71839b}
-.square.selected{box-shadow:inset 0 0 0 4px #facc15}
-.square.target:after{content:"";width:23%;height:23%;border-radius:50%;background:#20344c88;position:absolute}
-.piece{font-family:"Segoe UI Symbol","Noto Sans Symbols 2",serif;font-size:clamp(25px,8vw,47px);line-height:1;color:#171d29;text-shadow:0 1px 1px #fff8;z-index:1}
-.piece.black{color:#10141d;text-shadow:0 1px 1px #fff5}
-.info{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;margin-top:10px;flex-wrap:wrap}
-.actions{display:flex;gap:8px;margin-top:14px}.actions button{flex:1}
-.note{color:var(--muted);font-size:12px;line-height:1.5;margin:12px 2px 0}
-@media(min-width:520px){body{padding:28px}.panel{padding:18px}}
+:root {
+  color-scheme: dark;
+  --bg:#101522;
+  --panel:#1b2435;
+  --muted:#aab4c5;
+  --accent:#86b7ff;
+  --light:#e8edf5;
+  --dark:#71839b;
+}
+
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  background:radial-gradient(circle at top,#202c43,#101522 65%);
+  color:#f5f7fb;
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  min-height:100vh;
+  padding:16px;
+}
+
+main {
+  width:min(100%,600px);
+  margin:auto;
+}
+
+.top {
+  text-align:center;
+  margin:5px 0 18px;
+}
+
+.top h1 {
+  font-size:clamp(23px,6vw,32px);
+  margin:0;
+  letter-spacing:1px;
+}
+
+.top p {
+  color:var(--muted);
+  margin:5px 0 0;
+  font-size:13px;
+}
+
+.panel {
+  background:var(--panel);
+  border:1px solid #303d54;
+  border-radius:18px;
+  padding:14px;
+  box-shadow:0 14px 40px #0005;
+}
+
+.toolbar {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+
+button {
+  font:inherit;
+  border:1px solid #43516a;
+  border-radius:10px;
+  padding:9px 12px;
+  background:#26334a;
+  color:#fff;
+  cursor:pointer;
+}
+
+button.primary {
+  background:#3569ad;
+  border-color:#568bd0;
+}
+
+button:disabled {
+  opacity:.4;
+  cursor:not-allowed;
+}
+
+#status {
+  min-height:24px;
+  text-align:center;
+  color:#dbe8ff;
+  font-size:14px;
+  margin:6px 0 12px;
+}
+
+#board {
+  width:100%;
+  aspect-ratio:1;
+  display:grid;
+  grid-template-columns:repeat(8,1fr);
+  border:3px solid #34445e;
+  border-radius:9px;
+  overflow:hidden;
+  touch-action:manipulation;
+  position:relative;
+}
+
+.square {
+  border:0;
+  border-radius:0;
+  padding:0;
+  display:grid;
+  place-items:center;
+  position:relative;
+  min-width:0;
+  aspect-ratio:1;
+  outline:none;
+}
+
+.square.light {background:#e8edf5}
+.square.dark {background:#71839b}
+
+.square.selected {
+  box-shadow:inset 0 0 0 4px #facc15;
+  z-index:2;
+}
+
+.square.last-from,
+.square.last-to {
+  background-image:linear-gradient(#facc1555,#facc1555);
+}
+
+.square.target:after {
+  content:"";
+  width:24%;
+  height:24%;
+  border-radius:50%;
+  background:#20344c88;
+  position:absolute;
+}
+
+.square:focus-visible {
+  box-shadow:inset 0 0 0 3px #86b7ff;
+}
+
+.piece {
+  font-family:"Segoe UI Symbol","Noto Sans Symbols 2",serif;
+  font-size:clamp(29px,9vw,53px);
+  line-height:1;
+  z-index:1;
+  user-select:none;
+  pointer-events:none;
+}
+
+.piece.white {
+  color:#fff;
+  -webkit-text-stroke:1px #667085;
+  text-shadow:0 2px 2px #0008;
+}
+
+.piece.black {
+  color:#151923;
+  -webkit-text-stroke:.5px #000;
+  text-shadow:0 1px 1px #fff8;
+}
+
+.info {
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  color:var(--muted);
+  font-size:12px;
+  margin-top:10px;
+  flex-wrap:wrap;
+}
+
+.actions {
+  display:flex;
+  gap:8px;
+  margin-top:14px;
+}
+
+.actions button {flex:1}
+
+.section-title {
+  font-size:14px;
+  font-weight:700;
+  margin:18px 0 8px;
+}
+
+.history {
+  background:#121b2a;
+  border:1px solid #303d54;
+  border-radius:12px;
+  padding:10px;
+  min-height:48px;
+  max-height:180px;
+  overflow-y:auto;
+}
+
+.history-grid {
+  display:grid;
+  grid-template-columns:35px 1fr 1fr;
+  gap:6px;
+  font-size:13px;
+}
+
+.history-cell {
+  padding:5px 7px;
+  border-radius:6px;
+}
+
+.history-cell:nth-child(3n+1) {
+  color:var(--muted);
+}
+
+.history-cell.latest {
+  background:#35527a;
+  color:#fff;
+}
+
+.note {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5;
+  margin:12px 2px 0;
+}
+
+@media(min-width:520px) {
+  body {padding:28px}
+  .panel {padding:18px}
+}
 </style>
 </head>
+
 <body>
 <main>
-<header class="top"><h1>WITTY ALIEN CHESS</h1><p>Think carefully. Every move matters.</p></header>
+
+<header class="top">
+  <h1>WITTY ALIEN CHESS</h1>
+  <p>Think carefully. Every move matters.</p>
+</header>
+
 <section class="panel">
- <div class="toolbar">
-  <label>เล่นเป็น
-   <select id="side"><option value="w">ขาว</option><option value="b">ดำ</option></select>
-  </label>
-  <button id="newGame" class="primary">เริ่มเกมใหม่</button>
- </div>
- <div id="status" role="status">กำลังโหลดระบบหมากรุก…</div>
- <div id="board" aria-label="กระดานหมากรุก"></div>
- <div class="info"><span id="turn">ตาเดิน: ขาว</span><span id="engineState">กำลังเตรียม Stockfish…</span></div>
- <div class="actions"><button id="undo">ย้อนกลับ</button><button id="flip">หมุนกระดาน</button></div>
- <p class="note">เวอร์ชัน 0.3 ใช้ Stockfish Lite Single-threaded เพื่อวิเคราะห์การเดินจริงในเบื้องหลัง การโหลดเอนจินครั้งแรกอาจใช้เวลาสักครู่และต้องเชื่อมต่ออินเทอร์เน็ต</p>
+
+  <div class="toolbar">
+    <strong>MANUAL ANALYSIS MODE</strong>
+    <button id="newGame" class="primary">เริ่มเกมใหม่</button>
+  </div>
+
+  <div id="status" role="status">กำลังโหลดระบบหมากรุก…</div>
+
+  <div id="board" aria-label="กระดานหมากรุก"></div>
+
+  <div class="info">
+    <span id="turn">ตาเดิน: ขาว</span>
+    <span id="engineState">กำลังเตรียม Stockfish…</span>
+  </div>
+
+  <div class="actions">
+    <button id="undo">ย้อนกลับ</button>
+    <button id="flip">หมุนกระดาน</button>
+  </div>
+
+  <div class="section-title">ประวัติการเดิน</div>
+  <div id="history" class="history">
+    <span style="color:#aab4c5;font-size:12px">ยังไม่มีการเดิน</span>
+  </div>
+
+  <p class="note">
+    Version 0.4.0 — Manual Chess Mode.
+    ผู้เล่นควบคุมทั้งสองฝ่ายด้วยตนเอง
+    Stockfish เตรียมไว้สำหรับระบบวิเคราะห์ในขั้นต่อไป
+  </p>
+
 </section>
 </main>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+
 <script>
 (() => {
 "use strict";
-const $ = id => document.getElementById(id);
-const boardEl=$("board"), statusEl=$("status"), engineState=$("engineState");
-const glyph={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
-let game=null, worker=null, engineReady=false, waitingUci=false, waitingReady=false;
-let human="w", selected=null, legalTargets=[], flipped=false, thinking=false, engineFailed=false;
 
-function setStatus(s){statusEl.textContent=s}
-function sideName(s){return s==="w"?"ขาว":"ดำ"}
-function startEngine(){
-  try{
-    worker=new Worker("stockfish-19-lite-single.js");
-    worker.onmessage=e=>handleEngineLine(String(e.data||"").trim());
-    worker.onerror=(event)=>{engineFailed=true;engineState.textContent="โหลดเอนจินไม่สำเร็จ";setStatus("โหลด Stockfish ไม่สำเร็จ: "+(event.message||"ตรวจสอบอินเทอร์เน็ตหรือ CDN"))};
-    engineState.textContent="กำลังโหลด Stockfish…";
-    worker.postMessage("uci"); waitingUci=true;
-  }catch(err){engineFailed=true;engineState.textContent="เอนจินไม่พร้อม";setStatus("เบราว์เซอร์ไม่สามารถเริ่ม Stockfish ได้")}
+const $ = id => document.getElementById(id);
+
+const boardEl = $("board");
+const statusEl = $("status");
+const engineState = $("engineState");
+
+const glyph = {
+  wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",
+  bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"
+};
+
+let game = null;
+let worker = null;
+let engineReady = false;
+let engineFailed = false;
+
+let selected = null;
+let legalTargets = [];
+let flipped = false;
+let lastMove = null;
+
+function sideName(side) {
+  return side === "w" ? "ขาว" : "ดำ";
 }
-function handleEngineLine(line){
-  if(line.startsWith("ENGINE_LOAD_ERROR:")){
-    engineFailed=true;
-    engineState.textContent="โหลดเอนจินไม่สำเร็จ";
-    setStatus(line);
+
+function setStatus(text) {
+  statusEl.textContent = text;
+}
+
+/* Stockfish initialization */
+function startEngine() {
+  try {
+    worker = new Worker("stockfish-19-lite-single.js");
+
+    worker.onmessage = event => {
+      const line = String(event.data || "").trim();
+
+      if (line === "uciok") {
+        worker.postMessage("isready");
+        return;
+      }
+
+      if (line === "readyok") {
+        engineReady = true;
+        engineState.textContent = "Stockfish พร้อมแล้ว";
+        return;
+      }
+    };
+
+    worker.onerror = () => {
+      engineFailed = true;
+      engineState.textContent = "Stockfish ไม่พร้อม";
+    };
+
+    engineState.textContent = "กำลังโหลด Stockfish…";
+    worker.postMessage("uci");
+
+  } catch (error) {
+    engineFailed = true;
+    engineState.textContent = "Stockfish ไม่พร้อม";
+  }
+}
+
+/* Status */
+function updateStatus() {
+  $("turn").textContent = "ตาเดิน: " + sideName(game.turn());
+
+  if (game.in_checkmate()) {
+    setStatus("รุกฆาต! " + sideName(game.turn() === "w" ? "b" : "w") + " ชนะ");
+  } else if (game.in_draw()) {
+    setStatus("เกมเสมอ");
+  } else if (game.in_check()) {
+    setStatus("รุก! ตาเดิน " + sideName(game.turn()));
+  } else {
+    setStatus("ตาเดิน: " + sideName(game.turn()));
+  }
+}
+
+/* Board rendering */
+function render() {
+  boardEl.innerHTML = "";
+
+  const files = flipped
+    ? ["h","g","f","e","d","c","b","a"]
+    : ["a","b","c","d","e","f","g","h"];
+
+  const ranks = flipped
+    ? ["1","2","3","4","5","6","7","8"]
+    : ["8","7","6","5","4","3","2","1"];
+
+  for (let ri = 0; ri < 8; ri++) {
+    for (let fi = 0; fi < 8; fi++) {
+
+      const square = files[fi] + ranks[ri];
+      const piece = game.get(square);
+
+      const button = document.createElement("button");
+      button.className = "square";
+
+      const fileIndex = "abcdefgh".indexOf(square[0]);
+      const rank = Number(square[1]);
+
+      button.classList.add(
+        (fileIndex + rank) % 2 === 0 ? "light" : "dark"
+      );
+
+      if (selected === square) {
+        button.classList.add("selected");
+      }
+
+      if (legalTargets.includes(square)) {
+        button.classList.add("target");
+      }
+
+      if (lastMove) {
+        if (lastMove.from === square) {
+          button.classList.add("last-from");
+        }
+        if (lastMove.to === square) {
+          button.classList.add("last-to");
+        }
+      }
+
+      button.setAttribute("aria-label", square);
+
+      if (piece) {
+        const span = document.createElement("span");
+        span.className = "piece " +
+          (piece.color === "w" ? "white" : "black");
+
+        span.textContent = glyph[piece.color + piece.type];
+        button.appendChild(span);
+      }
+
+      button.addEventListener("click", () => onSquare(square));
+
+      boardEl.appendChild(button);
+    }
+  }
+
+  $("undo").disabled = game.history().length === 0;
+  renderHistory();
+}
+
+/* User controls both sides */
+function onSquare(square) {
+  if (game.game_over()) return;
+
+  const piece = game.get(square);
+
+  if (selected && legalTargets.includes(square)) {
+    const from = selected;
+    const movingPiece = game.get(from);
+
+    const promotion =
+      movingPiece &&
+      movingPiece.type === "p" &&
+      (square[1] === "1" || square[1] === "8")
+        ? "q"
+        : undefined;
+
+    const move = game.move({
+      from,
+      to: square,
+      promotion
+    });
+
+    selected = null;
+    legalTargets = [];
+
+    if (move) {
+      lastMove = {
+        from: move.from,
+        to: move.to
+      };
+
+      render();
+      updateStatus();
+      return;
+    }
+  }
+
+  if (piece && piece.color === game.turn()) {
+    selected = square;
+
+    legalTargets = game
+      .moves({square, verbose:true})
+      .map(move => move.to);
+
+  } else {
+    selected = null;
+    legalTargets = [];
+  }
+
+  render();
+}
+
+/* Move history */
+function renderHistory() {
+  const historyEl = $("history");
+  const moves = game.history();
+
+  if (!moves.length) {
+    historyEl.innerHTML =
+      '<span style="color:#aab4c5;font-size:12px">ยังไม่มีการเดิน</span>';
     return;
   }
-  if(line==="uciok" && waitingUci){waitingUci=false;worker.postMessage("isready");waitingReady=true;return}
-  if(line==="readyok" && waitingReady){waitingReady=false;engineReady=true;engineState.textContent="Stockfish พร้อมแล้ว";setStatus("พร้อมเล่น");render();maybeBotMove();return}
-  if(line.startsWith("bestmove") && thinking){
-    const uci=line.split(/\s+/)[1];
-    thinking=false;
-    if(uci && uci!=="(none)"){
-      const move={from:uci.slice(0,2),to:uci.slice(2,4)};
-      if(uci.length>4)move.promotion=uci[4];
-      const result=game.move(move);
-      if(result){selected=null;legalTargets=[];render();updateStatus()}
-      else setStatus("เอนจินส่งการเดินที่ไม่ถูกต้อง กรุณาเริ่มเกมใหม่");
-    } else updateStatus();
+
+  const grid = document.createElement("div");
+  grid.className = "history-grid";
+
+  for (let i = 0; i < moves.length; i += 2) {
+    const number = document.createElement("div");
+    number.className = "history-cell";
+    number.textContent = (i / 2 + 1) + ".";
+
+    const white = document.createElement("div");
+    white.className = "history-cell";
+    white.textContent = moves[i];
+
+    if (i === moves.length - 1) {
+      white.classList.add("latest");
+    }
+
+    const black = document.createElement("div");
+    black.className = "history-cell";
+    black.textContent = moves[i + 1] || "";
+
+    if (i + 1 === moves.length - 1) {
+      black.classList.add("latest");
+    }
+
+    grid.append(number, white, black);
   }
+
+  historyEl.innerHTML = "";
+  historyEl.appendChild(grid);
+  historyEl.scrollTop = historyEl.scrollHeight;
 }
-function updateStatus(){
-  $("turn").textContent="ตาเดิน: "+sideName(game.turn());
-  if(game.in_checkmate())setStatus("รุกฆาต! "+sideName(game.turn()==="w"?"b":"w")+" ชนะ");
-  else if(game.in_draw())setStatus("เสมอ");
-  else if(game.in_check())setStatus("รุก — ตาเดิน "+sideName(game.turn()));
-  else if(thinking)setStatus("Stockfish กำลังคิด…");
-  else if(game.turn()===human)setStatus("ตาคุณแล้ว");
-  else setStatus("Stockfish กำลังเตรียมเดิน…");
+
+/* New game */
+function newGame() {
+  game = new Chess();
+
+  selected = null;
+  legalTargets = [];
+  lastMove = null;
+
+  render();
+  updateStatus();
 }
-function render(){
-  boardEl.innerHTML="";
-  const files=flipped?["h","g","f","e","d","c","b","a"]:["a","b","c","d","e","f","g","h"];
-  const ranks=flipped?["1","2","3","4","5","6","7","8"]:["8","7","6","5","4","3","2","1"];
-  for(let ri=0;ri<8;ri++)for(let fi=0;fi<8;fi++){
-    const sq=files[fi]+ranks[ri], piece=game.get(sq);
-    const btn=document.createElement("button");
-    const fileIndex="abcdefgh".indexOf(sq[0]), rank=Number(sq[1]);
-    btn.className="square "+((fileIndex+rank)%2===0?"light":"dark");
-    if(selected===sq)btn.classList.add("selected");
-    if(legalTargets.includes(sq))btn.classList.add("target");
-    btn.setAttribute("aria-label",sq);
-    if(piece){const span=document.createElement("span");span.className="piece "+(piece.color==="b"?"black":"white");span.textContent=glyph[piece.color+piece.type];btn.appendChild(span)}
-    btn.disabled=thinking||game.game_over()||game.turn()!==human||!engineReady;
-    btn.addEventListener("click",()=>onSquare(sq));
-    boardEl.appendChild(btn);
+
+/* Undo one move */
+function undoMove() {
+  if (!game || !game.history().length) return;
+
+  game.undo();
+
+  selected = null;
+  legalTargets = [];
+
+  const history = game.history({verbose:true});
+
+  if (history.length) {
+    const last = history[history.length - 1];
+
+    lastMove = {
+      from:last.from,
+      to:last.to
+    };
+  } else {
+    lastMove = null;
   }
-  $("undo").disabled=game.history().length===0||thinking;
+
+  render();
+  updateStatus();
 }
-function onSquare(sq){
- if(game.turn()!==human||thinking||!engineReady)return;
- const piece=game.get(sq);
- if(selected && legalTargets.includes(sq)){
-   const from=selected;
-   let promotion="q";
-   const moving=game.get(from);
-   if(moving&&moving.type==="p"&&(sq[1]==="1"||sq[1]==="8"))promotion="q";
-   const result=game.move({from,to:sq,promotion});
-   selected=null;legalTargets=[];
-   if(result){render();updateStatus();maybeBotMove();return}
- }
- if(piece&&piece.color===human){selected=sq;legalTargets=game.moves({square:sq,verbose:true}).map(m=>m.to)}
- else{selected=null;legalTargets=[]}
- render();
-}
-function maybeBotMove(){
- if(!game||game.game_over()||game.turn()===human||!engineReady||thinking||engineFailed)return;
- thinking=true;render();updateStatus();
- worker.postMessage("position fen "+game.fen());
- worker.postMessage("go movetime 1300");
-}
-function newGame(){
- game=new Chess();selected=null;legalTargets=[];thinking=false;
- human=$("side").value;flipped=human==="b";
- render();updateStatus();maybeBotMove();
-}
-$("newGame").addEventListener("click",newGame);
-$("side").addEventListener("change",newGame);
-$("undo").addEventListener("click",()=>{
- if(!game||thinking)return;
- if(game.history().length)game.undo();
- if(game.turn()!==human&&game.history().length)game.undo();
- selected=null;legalTargets=[];render();updateStatus();
+
+/* Controls */
+$("newGame").addEventListener("click", newGame);
+$("undo").addEventListener("click", undoMove);
+
+$("flip").addEventListener("click", () => {
+  flipped = !flipped;
+  render();
 });
-$("flip").addEventListener("click",()=>{flipped=!flipped;render()});
-if(typeof Chess!=="function"){setStatus("โหลดระบบกติกาหมากรุกไม่สำเร็จ กรุณารีเฟรช");engineState.textContent="Chess library unavailable"}
-else{game=new Chess();render();startEngine()}
+
+/* Start */
+if (typeof Chess !== "function") {
+  setStatus("โหลดระบบกติกาหมากรุกไม่สำเร็จ กรุณารีเฟรช");
+  engineState.textContent = "Chess library unavailable";
+} else {
+  game = new Chess();
+  render();
+  updateStatus();
+  startEngine();
+}
+
 })();
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
 }
 </script>
 </body>
