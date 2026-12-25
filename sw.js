@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "witty-alien-chess-v041";
+const CACHE_NAME = "witty-alien-chess-v042";
 
 const APP_FILES = [
   "./",
